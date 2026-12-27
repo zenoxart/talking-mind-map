@@ -44,7 +44,7 @@ It comes packed as a **plugin**, so you can add it in one go. Inside are two thi
 - 🔀 **Changes shape.** Turn your map into a fishbone, timeline, board and more with one click, or let Claude regroup it.
 - 🤏 **Easy to explore.** Pinch, drag, double-tap or use the zoom buttons. Big maps stay readable on a phone.
 - 📤 **Exports to your tools.** Jira, draw.io, Markdown editors, Obsidian and more. One map or all of them.
-- 🌍 **Speaks your language.** Topics and the prompt follow the language you use. Buttons are in English.
+- 🌍 **Speaks your language.** Topics, questions and the prompt stay in your project's language. If it mixes English with another language, they are in English. Buttons are in English.
 - ↩️ **Forgives mistakes.** Undo, rename, delete a branch, or reopen one of your last 30 maps.
 - 🌗 **Light and dark mode.**
 

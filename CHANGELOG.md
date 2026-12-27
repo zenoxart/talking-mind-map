@@ -1,5 +1,9 @@
 # 📝 Changelog
 
+## 0.8.3 - 2026-12-27
+
+- **Fixed: Claude no longer switches language on its own.** Topics, spoken questions and the prompt stay in the project's language. Where English is mixed with another language, they are in English.
+
 ## 0.8.2 - 2026-12-27
 
 - **Fixed: talking on a phone now works while you speak.** The map used to wait until you stopped talking.

@@ -5,6 +5,9 @@ description: Use when the user wants a mind map, wants to think or brainstorm ou
 
 # Talking mind map
 
+## Language
+Use one language for everything you write or say: topics, suggestions, questions and the prompt. It is the project's language, the one its topics are in, or on a new map the one the person speaks. Keep it: a single foreign word, a name or a misheard phrase does not change it. If English is mixed with any other language, or you cannot tell, use English.
+
 ## Open the live map
 Each person has their own private copy of the page. If you can list the user's artifacts, look for one called "Talking mind map" that they own and give them that link, so they keep their saved maps.
 
@@ -39,7 +42,7 @@ When the user says they are final, or pastes an outline and asks for a prompt, w
 
 Use only what they chose: the topics on the map or outline. Leave out suggestions they did not pick and anything they deleted. Add no features of your own, and drop none of theirs.
 
-Start with `/goal ` and one sentence naming the end state, then these headed sections, in their language:
+Start with `/goal ` and one sentence naming the end state, then these headed sections, in the project's language:
 - SCOPE: every chosen topic, grouped as the map groups them
 - TEAM: always required. A swarm of 3 to 6 named subagents that fit the topic, each with a role, what it owns and what it hands over; which run in parallel and which wait; no two changing the same file at once; a separate reviewer that made none of the results; the main agent joins the work and settles conflicts
 - SAVE: only if they picked a place. What goes where and when. New repositories and folders start private, and nothing is shared or made public without asking. If a place is not connected, say so and ask
