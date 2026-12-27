@@ -1,0 +1,6 @@
+{
+  "name": "talking-mind-map",
+  "version": "0.5.0",
+  "description": "A mind map that grows while you speak, and turns into a /goal prompt when you say you are final.",
+  "license": "Apache-2.0"
+}
