@@ -1,5 +1,12 @@
 # 📝 Changelog
 
+## 0.6.0 - 2026-12-27
+
+- Every prompt now asks for a swarm of agents with their own roles and a separate reviewer.
+- After "I am final", the map asks where to save the result: GitHub, Dropbox, Google Drive, Notion or a local folder.
+- Everyone gets their own private copy of the map page.
+- Added an icon.
+
 ## 0.5.1 - 2026-12-27
 
 - Changed the license to Apache 2.0.

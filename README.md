@@ -38,6 +38,8 @@ It comes packed as a **plugin**, so you can add it in one go. Inside are two thi
 - 🔔 **Helps when you get stuck.** After 20 quiet seconds with the microphone on, Claude offers one idea out loud. Answer yes or no.
 - 🔍 **Reviews the whole map.** Before you finish, Claude can point out gaps and risks one by one. You decide what goes in.
 - 🎯 **Writes your prompt.** Say "I am final" and the map becomes a `/goal` prompt for Claude Code, with scope, plan, steps and a clear finish line.
+- 🐝 **Puts a team on it.** Every prompt tells Claude to work as a swarm: several agents with their own roles, working in parallel, plus a separate reviewer.
+- 📦 **Plans where to save it.** Before writing the prompt, it asks where the result should go: GitHub, Dropbox, Google Drive, Notion or a folder on your computer. Pick several, or none.
 - 🌍 **Speaks your language.** Topics and the prompt follow the language you use. Buttons are in English.
 - ↩️ **Forgives mistakes.** Undo, rename, delete a branch, or reopen one of your last 30 maps.
 - 🌗 **Light and dark mode.**
@@ -66,10 +68,10 @@ claude plugin install talking-mind-map@zenoxart
 ## 🎤 How to use it
 
 1. 💬 **Start a chat** and say *"Open the talking mind map"*, or run `/talking-mind-map:mind-map`.
-2. 🔗 **Open the link Claude gives you.** If that link doesn't open for you, tell Claude. It can publish your own private copy where artifacts are available.
+2. 🔗 **Open the link Claude gives you.** It's your own private copy of the map page. This needs artifacts to be available in your Claude.
 3. ✅ **Allow Claude** and the microphone when the page asks.
 4. 🧠 **Talk.** Don't worry about order, that's the map's job.
-5. 🏁 **Say "I am final"**, then copy your prompt into Claude Code.
+5. 🏁 **Say "I am final"**, choose where to save the result, then copy your prompt into Claude Code.
 
 Rather stay in the chat? Say *"Let's brainstorm here"* and Claude keeps a text outline instead.
 
@@ -87,6 +89,7 @@ Rather stay in the chat? Say *"Let's brainstorm here"* and Claude keeps a text o
 - 💾 Your maps are saved **in your own browser**. Clearing its site data deletes them.
 - 🤖 What you say or type is sent **to Claude** to build the map, and counts towards your Claude usage.
 - 🔤 The page loads two fonts from **Google Fonts**.
+- 📦 Choosing GitHub, Dropbox or another place only adds instructions to your prompt. The page itself never connects to them.
 - 🚫 The page has no analytics or tracking code, and sends nothing to the author.
 
 ## ❓ FAQ
@@ -101,6 +104,12 @@ Use the Claude desktop app's main window or a Chrome-type browser, and check tha
 <summary><b>The map says Claude is not available</b></summary>
 
 Open the page on claude.ai. The map can't update itself when the file is opened straight from your computer.
+</details>
+
+<details>
+<summary><b>Do more agents use more of my plan?</b></summary>
+
+Usually yes. Several agents working at once use more than one agent alone. You can edit the TEAM part of the prompt before you paste it.
 </details>
 
 <details>

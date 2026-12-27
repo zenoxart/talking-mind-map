@@ -73,6 +73,8 @@ main{flex:1;min-height:0;position:relative;overflow:hidden}
 #ask{left:50%;top:8px;transform:translateX(-50%);width:min(520px,calc(100% - 32px));padding:12px 14px}
 #ask p{margin:0 0 8px;font:400 18px/1.4 var(--display)}
 #ask div{display:flex;flex-wrap:wrap;gap:8px}
+#ask #places{margin-bottom:12px}
+#places button[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
 #outline{inset:12px 16px;overflow:auto;white-space:pre-wrap;margin:0;user-select:all}
 footer{width:100%;max-width:752px;margin:0 auto;padding:0 16px 8px}
 .composer{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 4px 20px rgb(0 0 0/.07)}
@@ -132,6 +134,7 @@ footer{width:100%;max-width:752px;margin:0 auto;padding:0 16px 8px}
     </form>
     <section id="ask" class="float" aria-live="polite" hidden>
       <p id="question"></p>
+      <div id="places" role="group" aria-labelledby="question" hidden></div>
       <div><button id="yes" class="primary">Yes</button><button id="no" class="outlined">No</button><button id="skip">Skip to prompt</button></div>
     </section>
     <pre id="outline" class="float" hidden></pre>
@@ -342,7 +345,8 @@ function hear(text){
   if(done)text=text.replace(FINAL,'$1');
   if(!/[\p{L}\p{N}]/u.test(text)){if(done)finish();return}
   nudged=false;quiet();
-  if(asking&&!done){
+  if(asking?.kind==='save'&&!done&&savedAloud(text))return;
+  if(asking&&asking.kind!=='save'&&!done){
     const rest=answered(text);
     if(rest!==null){if(/[\p{L}\p{N}]/u.test(rest))hear(rest);return}
   }
@@ -419,9 +423,12 @@ async function speakAloud(text){
   if(resume&&asking&&dict)dict.start().catch(()=>status('Press the microphone to answer, or use Yes and No.'));
 }
 function ask(q){
-  asking=q;$('question').textContent=q.text;$('ask').hidden=false;$('skip').hidden=q.kind==='nudge';deselect();speakAloud(q.text);
+  const save=q.kind==='save';
+  asking=q;$('question').textContent=q.text;$('ask').hidden=false;$('skip').hidden=save||q.kind==='nudge';
+  $('places').hidden=!save;$('yes').textContent=save?'Continue':'Yes';$('no').textContent=save?'Don’t save':'No';if(save)drawPlaces();
+  deselect();speakAloud(q.text);
 }
-function closeAsk(){asking=null;$('ask').hidden=true;tts?.stop().catch(()=>{})}
+function closeAsk(){asking=null;$('ask').hidden=true;$('yes').disabled=false;tts?.stop().catch(()=>{})}
 const question=i=>i.ask||'How about \u201c'+i.t+'\u201d?';
 function addPoint(i){
   if(!byId(i.p))i.p='root';
@@ -431,7 +438,8 @@ function addPoint(i){
 }
 function reply(yes){
   const q=asking;if(!q)return;closeAsk();nudged=false;
-  if(q.kind==='offer'){yes?review():writePrompt();return}
+  if(q.kind==='save'){S.places=yes?q.chosen:[];save();writePrompt();return}
+  if(q.kind==='offer'){yes?review():askSave();return}
   if(yes)addPoint(q.point);else S.rejected=[...(S.rejected||[]),q.point.t].slice(-40);
   S.ideas=(S.ideas||[]).filter(i=>i.t!==q.point.t);save();draw();
   status(yes?'Added to the map.':'Left out.');
@@ -460,7 +468,7 @@ function quiet(){
 const REVIEW=`Review this whole mind map. Reply with only JSON: {"points":[{"parent":"<id of an existing topic>","label":"1 to 6 words","ask":"..."}]}
 Give up to 6 points that would improve it: what is still missing, what could be better, and risks not yet considered. "ask" is one short spoken question in the language of the map that says whether this is missing or an improvement and why it matters, ending so that yes or no answers it. Do not repeat topics on the map or rejected ones.`;
 async function review(){
-  if(!sample){writePrompt();return}
+  if(!sample){askSave();return}
   const mine=epoch;status('Claude is reviewing your whole map…');$('final').disabled=true;
   try{
     const nodes=S.nodes.map(n=>({id:n.id,parent:n.p,label:n.t}));
@@ -468,32 +476,88 @@ async function review(){
     if(mine!==epoch)return;
     const points=(Array.isArray(r?.points)?r.points:[]).map(x=>({p:x?.parent,t:String(x?.label??'').trim().slice(0,80),ask:String(x?.ask??'').trim().slice(0,300)})).filter(x=>x.t).slice(0,6);
     nextPoint(points);
-  }catch(e){if(mine===epoch){status('The review did not work, so here is the prompt for your map as it is.');await writePrompt()}}
+  }catch(e){if(mine===epoch){status('The review did not work, so your map stays as it is.');askSave()}}
   finally{$('final').disabled=false}
 }
 function nextPoint(list){
   const [point,...rest]=list;
-  if(!point){writePrompt();return}
+  if(!point){askSave();return}
   ask({kind:'review',point,rest,text:question(point)});
   status((rest.length+1)+' review points to go.');
 }
 $('yes').onclick=()=>reply(true);
 $('no').onclick=()=>reply(false);
-$('skip').onclick=()=>{closeAsk();writePrompt()};
+$('skip').onclick=()=>{closeAsk();askSave()};
+
+/* ---------- where to save the result ---------- */
+// Fixed choices: Claude only sorts them to fit the map, so no other text reaches the prompt.
+const PLACES={
+  github:{label:'GitHub repository',say:/git ?hub|\brepo(s|sitory|sitories)?\b/i,how:'Create a new private GitHub repository with a README and a .gitignore. Commit and push after each phase. Never commit passwords or keys, and ask before making it public.'},
+  dropbox:{label:'Dropbox backup',say:/drop ?box/i,how:'Create a Dropbox folder for this project and back up the results there after each phase. Keep earlier versions, and do not share the folder.'},
+  drive:{label:'Google Drive folder',say:/google|\bdrive\b/i,how:'Create a Google Drive folder for this project and save the results there after each phase. Do not share it.'},
+  notion:{label:'Notion page',say:/notion/i,how:'Create a Notion page for this project and keep the plan, decisions and results there up to date.'},
+  local:{label:'Folder on this computer',say:/\b(folder|computer|local(ly)?|ordner|lokal)\b/i,how:'Create a new project folder on this computer and save every result there with clear names.'}
+};
+const SAVEQ='Where should the result be saved? Pick one or more.';
+const SORT=`Someone turns this mind map into a project that Claude will carry out. Where should its results be saved or backed up? Reply with only JSON: {"order":["<ids, best fit first>"],"ask":"..."}
+Ids: github (code, websites, apps, anything with versions), dropbox (backup of files, media, large files), drive (documents and tables shared with others), notion (notes, plans, knowledge), local (small or private things).
+"ask" is one short friendly question in the language of the map that asks where to save it and names the best fit.`;
+let sorting=null;
+const sortPlaces=()=>sample?sample.json(SORT+'\n\nMind map:\n'+outline(),{effort:'low',cache:false}).catch(()=>null):Promise.resolve(null);
+async function askSave(){
+  const mine=epoch;status('Finding a good place to save it…');$('final').disabled=true;
+  let r=null;
+  try{r=await Promise.race([sorting||sortPlaces(),new Promise(ok=>setTimeout(ok,window.SORTWAIT||6000,null))])}
+  finally{sorting=null;$('final').disabled=false}
+  if(mine!==epoch)return;
+  const ids=Object.keys(PLACES), best=(Array.isArray(r?.order)?r.order:[]).filter((x,i,a)=>Object.hasOwn(PLACES,x)&&a.indexOf(x)===i);
+  ask({kind:'save',best:best[0],order:[...best,...ids.filter(x=>!best.includes(x))],chosen:[],text:(typeof r?.ask==='string'?r.ask.trim().slice(0,300):'')||SAVEQ});
+  status('Choose where the result is saved, or press Don’t save.');
+}
+function drawPlaces(){
+  const box=$('places'),q=asking;box.textContent='';
+  for(const id of q.order){
+    const b=document.createElement('button');b.type='button';b.className='outlined';
+    b.textContent=PLACES[id].label+(id===q.best?' · best fit':'');b.setAttribute('aria-pressed',q.chosen.includes(id));
+    b.onclick=()=>{q.chosen=q.chosen.includes(id)?q.chosen.filter(x=>x!==id):[...q.chosen,id];b.setAttribute('aria-pressed',q.chosen.includes(id));$('yes').disabled=!q.chosen.length};
+    box.append(b);
+  }
+  $('yes').disabled=!q.chosen.length;
+}
+// "GitHub and Dropbox" picks both. A plain yes takes the best fit, a no saves nowhere.
+function savedAloud(text){
+  const q=asking, named=q.order.filter(id=>PLACES[id].say.test(text));
+  if(NO.test(text)){reply(false);return true}
+  if(named.length)q.chosen=named;
+  else if(!YES.test(text))return false;
+  else if(!q.chosen.length)q.chosen=[q.order[0]];
+  reply(true);return true;
+}
+const saveText=()=>(S.places||[]).filter(id=>Object.hasOwn(PLACES,id)).map(id=>'- '+PLACES[id].label+': '+PLACES[id].how).join('\n');
 
 /* ---------- final prompt ---------- */
 const LIMIT=4000; // longest condition /goal accepts
 const ASK=`Turn this mind map into a /goal command for Claude Code. Claude Code keeps working until the goal is met, and a checker judges that only from what appears in the conversation.
 Reply with the command only, no code fence. It starts with "/goal " followed by one sentence naming the end state, then these sections with their headings, written in the language of the map:
 SCOPE: every topic on the map, grouped as the map groups them. These are the only things the person chose: add no other features or topics, and drop none.
+TEAM: always required. The work is done by a swarm of subagents, never by one agent alone. Name 3 to 6 agents that fit this map; for each give its role, what it owns and what it hands over. Say which run in parallel and which must wait. No two agents change the same file or part at the same time. One separate reviewer agent checks the results and did not make any of them. The main agent hands out the work, joins the results and settles conflicts.
+SAVE: only when "Save to" lists places. Say what goes to each listed place and when. If a place is not connected, say so and ask instead of using another one. Use no place that is not listed.
 ARCHITECTURE: the parts, how they fit together and what depends on what. For a subject that is not software, the structure of the work.
 PLAN: the phases in order, and why that order.
-STEPS: numbered, concrete actions, each with how to show it is done.
+STEPS: numbered, concrete actions, each with the agent that does it and how to show it is done.
 RESEARCH: the open points to find out before or during the work.
 OPTIMIZATION: how the result could be made better, faster, cheaper or simpler, within the scope.
-DONE WHEN: measurable checks whose evidence is shown in the conversation, the constraints that must hold, and "or stop after 30 turns and report what is left".
-Where something essential is unknown, say to ask or to state the assumption. The whole reply must be under 3800 characters.`;
-const plain=()=>('/goal Deliver everything in this mind map, and nothing outside it.\n\nSCOPE:\n'+outline()+'\nARCHITECTURE: describe the parts and how they depend on each other.\nPLAN: order the work into phases and say why.\nSTEPS: number the actions and show how each one is done.\nRESEARCH: list and answer the open points.\nOPTIMIZATION: say how the result could be improved within the scope.\nDONE WHEN: every item under SCOPE is shown as done in the conversation, or stop after 30 turns and report what is left.').slice(0,LIMIT+6);
+DONE WHEN: measurable checks whose evidence is shown in the conversation, including a short report from every agent and the reviewer's verdict, the constraints that must hold, and "or stop after 30 turns and report what is left".
+Where something essential is unknown, say to ask or to state the assumption. Keep the headings TEAM: and SAVE: exactly like that in every language. The whole reply must be under 3700 characters.`;
+const TEAM='TEAM: use a swarm of at least 3 subagents, never one agent alone. Give each a role and its own part, run independent parts in parallel, and let no two change the same file. A separate reviewer agent checks the results. The main agent joins them and settles conflicts.';
+// The team is a must and the chosen places are the person's own, so add either one if Claude left it out.
+const has=(t,h)=>new RegExp('^[\\s#*]*'+h+'\\b','m').test(t);
+function complete(t){
+  if(!has(t,'TEAM'))t+='\n\n'+TEAM;
+  if(saveText()&&!has(t,'SAVE'))t+='\n\nSAVE:\n'+saveText();
+  return t;
+}
+const plain=()=>('/goal Deliver everything in this mind map, and nothing outside it.\n\n'+TEAM+'\n\n'+(saveText()?'SAVE:\n'+saveText()+'\n\n':'')+'SCOPE:\n'+outline()+'\nARCHITECTURE: describe the parts and how they depend on each other.\nPLAN: order the work into phases and say why.\nSTEPS: number the actions and show how each one is done.\nRESEARCH: list and answer the open points.\nOPTIMIZATION: say how the result could be improved within the scope.\nDONE WHEN: every item under SCOPE is shown as done in the conversation, with a report from every agent and the reviewer, or stop after 30 turns and report what is left.').slice(0,LIMIT+6);
 // /goal and its space do not count towards the condition.
 const tooLong=t=>t.replace(/^\/goal\s+/,'').length>LIMIT;
 const asGoal=t=>{t=t.trim().replace(/^```[a-z]*\n?|\n?```$/g,'').trim();return t.startsWith('/goal ')?t:'/goal '+t.replace(/^\/goal\s*/,'')};
@@ -501,6 +565,7 @@ async function finish(){
   if(finishing)return;
   clearTimeout(quietTimer);
   if(asking?.kind==='offer'){reply(false);return}
+  if(asking?.kind==='save'){reply(asking.chosen.length>0);return}
   if(asking)closeAsk();
   if(empty()&&!S.pending.trim()){status('Add a topic first, then press I am final.');return}finishing=true;clearTimeout(timer);$('final').disabled=true;
   const mine=epoch;
@@ -510,8 +575,8 @@ async function finish(){
     if(sample&&S.pending.trim()&&mine===epoch){running=update();await running}
     if(mine!==epoch)return;
     if(empty())status('There is no topic on the map yet, so there is no prompt to write.');
-    else if(sample)ask({kind:'offer',text:'Shall I review the whole tree for improvements and anything still missing?'});
-    else await writePrompt();
+    else if(sample){sorting=sortPlaces();ask({kind:'offer',text:'Shall I review the whole tree for improvements and anything still missing?'})}
+    else askSave();
   }finally{finishing=false;$('final').disabled=false}
 }
 async function writePrompt(){
@@ -521,8 +586,8 @@ async function writePrompt(){
   try{
     const opts={signal:writer.signal,cache:false,onText:({text})=>{box.value=text}};
     // Only the map is sent: suggestions that were not picked and deleted topics stay out.
-    let text=asGoal((await sample(ASK+'\n\nMind map:\n'+outline(),opts)).text);
-    if(tooLong(text))text=asGoal((await sample('Shorten this to under 3600 characters. Keep the first word "/goal", every section heading and every scope item. Reply with the result only.\n\n'+text,opts)).text);
+    let text=complete(asGoal((await sample(ASK+'\n\nMind map:\n'+outline()+'\nSave to:\n'+(saveText()||'nowhere, so leave out SAVE and create no repository or backup'),opts)).text));
+    if(tooLong(text))text=complete(asGoal((await sample('Shorten this to under 3000 characters. Keep the first word "/goal", every section heading, every agent in TEAM, every place in SAVE and every scope item. Reply with the result only.\n\n'+text,opts)).text));
     box.value=text;
     status(tooLong(text)?'This is longer than /goal allows (4,000 characters). Shorten it before pasting.':'Your /goal prompt is ready. Paste it into Claude Code.');
   }catch(e){
