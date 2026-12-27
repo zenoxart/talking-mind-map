@@ -1,5 +1,12 @@
 # 📝 Changelog
 
+## 0.7.0 - 2026-12-27
+
+- **New iteration:** a finished map leads to a new one with everything to consider next.
+- **Diagram:** eight diagram types, and six ways to let Claude regroup the topics.
+- **Export:** Jira (CSV), draw.io, Markdown with Mermaid, Markmap, Obsidian Canvas, OPML and plain text, for one map or all.
+- Jira is now also a choice when the map asks where to save the result.
+
 ## 0.6.0 - 2026-12-27
 
 - Every prompt now asks for a swarm of agents with their own roles and a separate reviewer.

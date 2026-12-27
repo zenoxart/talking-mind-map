@@ -10,7 +10,7 @@ A skill for Claude that turns what you say into a live mind map, then into a rea
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-c6613f)](LICENSE)
 ![Claude skill](https://img.shields.io/badge/Claude-skill-3d6f9e)
 
-[✨ Features](#-what-it-can-do) · [🚀 Install](#-add-it-to-your-claude) · [🎤 Use it](#-how-to-use-it) · [🔒 Privacy](#-privacy) · [❓ FAQ](#-faq)
+[✨ Features](#-what-it-can-do) · [🔀 Diagrams](#-diagrams) · [📤 Jira and Markdown](#-export-to-jira-markdown-and-more) · [🚀 Install](#-add-it-to-your-claude) · [🎤 Use it](#-how-to-use-it) · [🔒 Privacy](#-privacy) · [❓ FAQ](#-faq)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
@@ -39,10 +39,50 @@ It comes packed as a **plugin**, so you can add it in one go. Inside are two thi
 - 🔍 **Reviews the whole map.** Before you finish, Claude can point out gaps and risks one by one. You decide what goes in.
 - 🎯 **Writes your prompt.** Say "I am final" and the map becomes a `/goal` prompt for Claude Code, with scope, plan, steps and a clear finish line.
 - 🐝 **Puts a team on it.** Every prompt tells Claude to work as a swarm: several agents with their own roles, working in parallel, plus a separate reviewer.
-- 📦 **Plans where to save it.** Before writing the prompt, it asks where the result should go: GitHub, Dropbox, Google Drive, Notion or a folder on your computer. Pick several, or none.
+- 📦 **Plans where to save it.** Before writing the prompt, it asks where the result should go: GitHub, Dropbox, Google Drive, Jira, Notion or a folder on your computer. Pick several, or none.
+- 🔁 **Starts the next round.** Done with a map? Press **New iteration** and Claude builds a fresh one with everything to consider next: gaps, risks, decisions and open questions.
+- 🔀 **Changes shape.** Turn your map into a fishbone, timeline, board and more with one click, or let Claude regroup it.
+- 📤 **Exports to your tools.** Jira, draw.io, Markdown editors, Obsidian and more. One map or all of them.
 - 🌍 **Speaks your language.** Topics and the prompt follow the language you use. Buttons are in English.
 - ↩️ **Forgives mistakes.** Undo, rename, delete a branch, or reopen one of your last 30 maps.
 - 🌗 **Light and dark mode.**
+
+## 🔀 Diagrams
+
+Press **Diagram** at the top of the map.
+
+| | What you get |
+|---|---|
+| 👁️ **Show as** | Mind map, logic tree, org chart, radial, fishbone, timeline, board, quadrants |
+| 🧩 **Regroup with Claude** | Tidy up, SWOT, impact and effort, pros and cons, 5W1H, now/next/later |
+
+*Show as* only changes how the map looks. *Regroup* moves your topics into new groups, keeps every one of them, and can be undone.
+
+<img src="docs/diagram-fishbone.png" alt="The same map shown as a fishbone diagram" width="800">
+
+## 📤 Export to Jira, Markdown and more
+
+Press **Export**, then choose **This map** or **All maps**. "All maps" means the open map and everything under Recents in that browser.
+
+| Format | File | Works with |
+|---|---|---|
+| 🎫 **Jira work items** | `.csv` | Jira's CSV import. Map → epic, branches → tasks, topics → sub-tasks |
+| ✏️ **draw.io diagram** | `.drawio.svg` | A picture anywhere, and an editable diagram in draw.io |
+| 📝 **Markdown with Mermaid** | `.md` | Editors that render Mermaid, such as GitHub and Obsidian. Comes with a tick list |
+| 🌳 **Markmap** | `.md` | Editors with a Markmap extension. Branches fold and unfold |
+| 🗃️ **Obsidian Canvas** | `.canvas` in a zip | Obsidian. Cards you can move and connect |
+| 🧾 **OPML** | `.opml` in a zip | Outliners and mind map apps |
+| 📄 **Plain outline** | `.txt` | Everything else |
+
+**Getting a map into Jira**
+
+1. Export **Jira work items** and open Jira's CSV import. You may need an administrator for this.
+2. Match **Work item ID**, **Work type**, **Summary**, **Parent** and **Description** to the Jira fields with the same names.
+3. Check the preview, then import. Your project needs the types Epic, Task and Sub-task.
+
+Is Jira connected to your Claude? Then just ask: *"Put this map into Jira."* Claude shows you the list and creates nothing until you say yes.
+
+**Want the diagram itself in Jira?** Attach the `.drawio.svg` to a work item as a picture. To edit diagrams inside Jira, your site needs a diagram app such as draw.io.
 
 ## 🚀 Add it to your Claude
 
@@ -72,6 +112,7 @@ claude plugin install talking-mind-map@zenoxart
 3. ✅ **Allow Claude** and the microphone when the page asks.
 4. 🧠 **Talk.** Don't worry about order, that's the map's job.
 5. 🏁 **Say "I am final"**, choose where to save the result, then copy your prompt into Claude Code.
+6. 🔁 **Go again** with **New iteration**, or **Export** the map.
 
 Rather stay in the chat? Say *"Let's brainstorm here"* and Claude keeps a text outline instead.
 
@@ -89,6 +130,7 @@ Rather stay in the chat? Say *"Let's brainstorm here"* and Claude keeps a text o
 - 💾 Your maps are saved **in your own browser**. Clearing its site data deletes them.
 - 🤖 What you say or type is sent **to Claude** to build the map, and counts towards your Claude usage.
 - 🔤 The page loads two fonts from **Google Fonts**.
+- 📤 Exports are made in your browser and saved to your device. The page doesn't send them to Jira or anywhere else.
 - 📦 Choosing GitHub, Dropbox or another place only adds instructions to your prompt. The page itself never connects to them.
 - 🚫 The page has no analytics or tracking code, and sends nothing to the author.
 

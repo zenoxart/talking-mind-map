@@ -1,6 +1,6 @@
 ---
 name: mind-map
-description: Use when the user wants a mind map, wants to think or brainstorm out loud, asks to open the talking mind map, pastes a mind map outline, or says "I am final" after collecting ideas.
+description: Use when the user wants a mind map, wants to think or brainstorm out loud, asks to open the talking mind map, wants a next iteration of a map, wants a map as another diagram type or in Jira, draw.io, Markdown or Obsidian, pastes a mind map outline, or says "I am final" after collecting ideas.
 ---
 
 # Talking mind map
@@ -8,7 +8,7 @@ description: Use when the user wants a mind map, wants to think or brainstorm ou
 ## Open the live map
 Each person has their own private copy of the page. If you can list the user's artifacts, look for one called "Talking mind map" that they own and give them that link, so they keep their saved maps.
 
-If they have none and you have an artifact publishing tool, publish `assets/mindmap.html` from this skill's folder unchanged as their own artifact titled "Talking mind map", declare the capabilities `dictation`, `sample` and `tts`, and give them that link. If you cannot publish, say so and brainstorm in the chat instead.
+If they have none and you have an artifact publishing tool, publish `assets/mindmap.html` from this skill's folder unchanged as their own artifact titled "Talking mind map", declare the capabilities `dictation`, `sample`, `tts` and `downloads`, and give them that link. If you cannot publish, say so and brainstorm in the chat instead.
 
 The page is laid out like Claude Desktop: maps under **Recents** in the sidebar, a composer at the bottom, and the final /goal prompt in a side panel. They press the microphone button in the composer. Speaking works in the Claude desktop app's main window or a Chrome-type browser, not in Firefox or the mobile apps (typing works).
 
@@ -28,6 +28,7 @@ Then ask where the result should be saved, before writing the command. Offer the
 - GitHub repository: code, websites, apps, anything with versions
 - Dropbox backup: files, media, large files
 - Google Drive folder: documents and tables shared with others
+- Jira project: team work with tasks to track
 - Notion page: notes, plans, knowledge
 - Folder on this computer: small or private things
 
@@ -52,3 +53,14 @@ Start with `/goal ` and one sentence naming the end state, then these headed sec
 Keep the text after `/goal ` under 4,000 characters, the most the command accepts. Where something essential is missing, say to ask or to state the assumption.
 
 Reply with the command in a code block so it can be copied. Do not run it or start the work unless they ask.
+
+## New iteration
+When a map is finished and the user wants a new iteration, make a new map instead of changing the old one. Fill it with what they should now consider, think about and organize: gaps, improvements, open questions, decisions, risks, people, resources, order of work and how to check the result. Be specific to their map and do not repeat its topics. On the page they press **New iteration** or say "new iteration"; the finished map stays under **Recents**.
+
+## Other diagrams
+On the page, **Diagram** shows the map as a mind map, logic tree, org chart, radial map, fishbone, timeline, board or quadrants. It can also regroup the topics as clear themes, SWOT, impact and effort, pros and cons, 5W1H, or now, next, later. In chat, offer the kind that fits and never drop a topic when regrouping.
+
+## Export
+On the page, **Export** saves this map or all saved maps for Jira (CSV), draw.io, Markdown with Mermaid, Markmap, Obsidian Canvas and OPML.
+
+When they ask you to put a map into Jira and Jira tools are connected, you can create the work items yourself: the map is an epic, its branches are tasks, the topics below are sub-tasks, and anything deeper goes in the description. Ask which project, show the full list, and create nothing until they say yes. Without Jira tools, point them to the CSV export.
