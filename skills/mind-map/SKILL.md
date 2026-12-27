@@ -10,7 +10,7 @@ Give the user this link: https://claude.ai/artifact/9CWL7rsszGqDeRCJLgYYfd
 
 The page is laid out like Claude Desktop: maps under **Recents** in the sidebar, a composer at the bottom, and the final /goal prompt in a side panel. They press the microphone button in the composer. Speaking works in the Claude desktop app's main window or a Chrome-type browser, not in Firefox or the mobile apps (typing works).
 
-The page is private to the person who made it. If the user cannot open it and you have an artifact publishing tool, publish `assets/mindmap.html` from this skill's folder as their own artifact, declare the capabilities `dictation` and `sample`, and give them that link.
+The page is private to the person who made it. If the user cannot open it and you have an artifact publishing tool, publish `assets/mindmap.html` from this skill's folder as their own artifact, declare the capabilities `dictation`, `sample` and `tts`, and give them that link.
 
 ## Brainstorming in the chat
 If the user would rather collect ideas in the conversation, keep a short indented outline, and update it as they add, move or delete ideas.

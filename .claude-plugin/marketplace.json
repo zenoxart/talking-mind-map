@@ -1,0 +1,12 @@
+{
+  "name": "zenoxart",
+  "description": "Claude plugins by zenoxart",
+  "owner": { "name": "zenoxart" },
+  "plugins": [
+    {
+      "name": "talking-mind-map",
+      "source": "./",
+      "description": "A mind map that grows while you speak, and turns into a /goal prompt when you say you are final."
+    }
+  ]
+}

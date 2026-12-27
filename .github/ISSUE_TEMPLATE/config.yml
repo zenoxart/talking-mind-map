@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Security problem
+    url: https://github.com/zenoxart/talking-mind-map/security/policy
+    about: Please read this first and don't post the details publicly.
