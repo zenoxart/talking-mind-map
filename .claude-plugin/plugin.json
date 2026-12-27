@@ -1,6 +1,6 @@
 {
   "name": "talking-mind-map",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "A mind map that grows while you speak, and turns into a /goal prompt when you say you are final.",
   "author": { "name": "zenoxart", "url": "https://github.com/zenoxart" },
   "homepage": "https://github.com/zenoxart/talking-mind-map",
