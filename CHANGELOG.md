@@ -1,5 +1,11 @@
 # 📝 Changelog
 
+## 0.8.1 - 2026-12-27
+
+- **Smooth on phones:** pinch to zoom, drag from anywhere, flick to glide, and double-tap to zoom.
+- New zoom buttons, and a button that shows the whole map.
+- Big maps stay readable on a phone and follow the newest topic.
+
 ## 0.8.0 - 2026-12-27
 
 - **Talk on your phone:** the microphone button now works in the Claude phone apps, Safari and Firefox, using your keyboard's or computer's own dictation. The map grows at each pause.

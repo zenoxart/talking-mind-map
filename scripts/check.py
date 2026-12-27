@@ -36,7 +36,8 @@ for script in re.findall(r"<script>(.*?)</script>", page, re.S):
 # The store takes only text and images from community publishers.
 store = ROOT / "store/talking-mind-map"
 listing = json.loads((store / ".claude-plugin/plugin.json").read_text("utf-8"))
-need(listing["name"] == plugin["name"] and listing["version"] == plugin["version"], "store: name or version differs from plugin.json")
+need(listing["name"] == plugin["name"], "store: name differs from plugin.json")
+need(re.fullmatch(r"\d+\.\d+\.\d+", listing["version"]), "store: version must look like 1.2.3")
 need((store / "LICENSE").read_bytes() == (ROOT / "LICENSE").read_bytes(), "store: LICENSE differs")
 for path in filter(Path.is_file, store.rglob("*")):
     inside = path.relative_to(store).as_posix()

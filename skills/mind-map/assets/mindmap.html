@@ -49,7 +49,10 @@ header button{white-space:nowrap}
 main{flex:1;min-height:0;position:relative;overflow:hidden}
 #svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #view,.node{transition:transform .45s ease}
-.dragging{cursor:grabbing}.dragging #view{transition:none}
+.direct{cursor:grabbing}.direct #view{transition:none}
+#zoom{right:12px;bottom:10px;padding:4px;display:flex;flex-direction:column}
+#zoom .icon{width:42px;height:42px}
+@media (max-width:760px){#editor:not([hidden])~#zoom{display:none}}
 .node{cursor:pointer}
 .node rect{fill:var(--card);stroke:var(--line);stroke-width:1}
 .node text{fill:var(--ink);font-size:14px;font-family:var(--body)}
@@ -143,6 +146,11 @@ footer{width:100%;max-width:752px;margin:0 auto;padding:0 16px 8px}
       <button type="button" id="del">Delete branch</button>
       <button type="button" id="close">Close</button>
     </form>
+    <div id="zoom" class="float" role="group" aria-label="Zoom">
+      <button type="button" class="icon" id="zin" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="icon" id="zout" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button type="button" class="icon" id="zall" aria-label="Show the whole map"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    </div>
     <section id="ask" class="float" aria-live="polite" hidden>
       <p id="question"></p>
       <div id="places" role="group" aria-labelledby="question" hidden></div>
@@ -305,7 +313,7 @@ function layout(all,kind=S.layout,nodes=S.nodes){
   return {box,path,deco};
 }
 function make(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
-let bounds=null;
+let bounds=null, spot=null;
 function draw(){
   const all=S.nodes.concat(ideaNodes()), {box,path,deco}=layout(all), edges=$('edges');edges.textContent='';
   for(const d of deco)edges.append(d.d?make('path',{class:'edge spine',d:d.d}):make('rect',{class:'panel',x:d.x,y:d.y,width:d.w,height:d.h,rx:14}));
@@ -340,33 +348,81 @@ function draw(){
     x0=Math.min(x0,b.x);x1=Math.max(x1,b.x+b.w);y0=Math.min(y0,b.y-b.h/2);y1=Math.max(y1,b.y+b.h/2);
   }
   for(const d of deco)if(!d.d){x0=Math.min(x0,d.x);x1=Math.max(x1,d.x+d.w);y0=Math.min(y0,d.y);y1=Math.max(y1,d.y+d.h)}
-  bounds={x0,y0,x1,y1};
-  const none=empty();$('hello').hidden=!none;$('view').style.visibility=none?'hidden':'';
+  bounds={x0,y0,x1,y1};const newest=box.get((S.nodes.length>1?S.nodes.reduce((a,n)=>n.id!=='root'&&+n.id.slice(1)>+a.id.slice(1)?n:a,S.nodes.find(n=>n.id!=='root')):byId('root')).id);spot={x:newest.x+newest.w/2,y:newest.y};
+  const none=empty();$('hello').hidden=!none;$('zoom').hidden=none;$('view').style.visibility=none?'hidden':'';
   $('title').textContent=none?'New map':byId('root').t;drawRecents();
   if(!moved)fit();
   $('iterate').disabled=none;
 }
 
 /* ---------- pan and zoom ---------- */
-let view={x:0,y:0,k:1};
-const applyView=()=>{$('view').style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`};
+let view={x:0,y:0,k:1}, overview=false, queued=0, still=0;
+const svg=$('svg'), touch=matchMedia('(pointer:coarse)').matches;
+const applyView=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;$('view').style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`})};
+// Gestures move the map at once. Everything else glides.
+function direct(ms){svg.classList.add('direct');clearTimeout(still);if(ms)still=setTimeout(()=>svg.classList.remove('direct'),ms)}
+// Room for the zoom buttons on a small screen.
+const side=r=>r.width<=760?64:0;
+const wholeScale=r=>Math.min(1.3,(r.width-side(r)-(side(r)?24:40))/(bounds.x1-bounds.x0),(r.height-80)/(bounds.y1-bounds.y0));
 function fit(){
-  if(!bounds)return;const r=$('svg').getBoundingClientRect();
-  const k=Math.min(1.3,(r.width-40)/(bounds.x1-bounds.x0),(r.height-80)/(bounds.y1-bounds.y0));
-  view={k:Math.max(.1,k)};
-  view.x=r.width/2-(bounds.x0+bounds.x1)/2*view.k;view.y=r.height/2-(bounds.y0+bounds.y1)/2*view.k;applyView();
+  if(!bounds)return;const r=svg.getBoundingClientRect();if(!r.width||!r.height)return;
+  let k=Math.max(.04,wholeScale(r)), x=(bounds.x0+bounds.x1)/2, y=(bounds.y0+bounds.y1)/2;
+  // On a phone a big map stays readable and follows the newest topic. The Fit button shows all of it.
+  if(touch&&!overview&&k<.75&&spot){k=.75;x=spot.x;y=spot.y}
+  view={k,x:(r.width-side(r))/2-x*k,y:r.height/2-y*k};if(touch&&!overview)keep(r);applyView();
 }
-let drag=null;
-$('svg').addEventListener('pointerdown',e=>{if(!e.target.closest('.node'))drag={x:e.clientX-view.x,y:e.clientY-view.y}});
-addEventListener('pointermove',e=>{if(!drag)return;moved=true;$('svg').classList.add('dragging');view.x=e.clientX-drag.x;view.y=e.clientY-drag.y;applyView()});
-addEventListener('pointerup',()=>{drag=null;$('svg').classList.remove('dragging')});
-$('svg').addEventListener('wheel',e=>{
-  e.preventDefault();moved=true;
-  const r=$('svg').getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top;
-  const k=Math.min(3,Math.max(.1,view.k*(e.deltaY<0?1.1:1/1.1)));
-  view={k,x:px-(px-view.x)*k/view.k,y:py-(py-view.y)*k/view.k};applyView();
+// Some of the map always stays on screen.
+function keep(r=svg.getBoundingClientRect()){
+  if(!bounds)return;const m=70,k=view.k;
+  view.x=Math.min(r.width-m-bounds.x0*k,Math.max(m-bounds.x1*k,view.x));
+  view.y=Math.min(r.height-m-bounds.y0*k,Math.max(m-bounds.y1*k,view.y));
+}
+function zoomAt(px,py,k){
+  const r=svg.getBoundingClientRect(),low=bounds?Math.min(.3,Math.max(.04,wholeScale(r)*.8)):.1;
+  k=Math.min(4,Math.max(low,k));view={k,x:px-(px-view.x)*k/view.k,y:py-(py-view.y)*k/view.k};
+  moved=true;overview=false;keep(r);applyView();
+}
+const zoomStep=f=>{stopGlide();svg.classList.remove('direct');const r=svg.getBoundingClientRect();zoomAt(r.width/2,r.height/2,view.k*f)};
+const fingers=new Map();let dragged=false, from=null, speed={x:0,y:0,t:0}, glide=0, tap={t:0,x:0,y:0};
+const stopGlide=()=>{cancelAnimationFrame(glide);glide=0};
+const grip=()=>{const r=svg.getBoundingClientRect(),f=[...fingers.values()],n=f.length;return{x:f.reduce((a,p)=>a+p.x,0)/n-r.left,y:f.reduce((a,p)=>a+p.y,0)/n-r.top,d:n>1?Math.hypot(f[0].x-f[1].x,f[0].y-f[1].y):0}};
+svg.addEventListener('pointerdown',e=>{
+  if(e.button)return;stopGlide();if(!fingers.size)dragged=false;
+  if(fingers.size<2)fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(fingers.size>1)dragged=true;from=grip();speed={x:0,y:0,t:e.timeStamp};
+});
+addEventListener('pointermove',e=>{
+  const f=fingers.get(e.pointerId);if(!f)return;f.x=e.clientX;f.y=e.clientY;const g=grip();
+  // A small wobble is still a tap on a topic.
+  if(!dragged){if(Math.hypot(g.x-from.x,g.y-from.y)<8)return;dragged=true;from=g;direct();return}
+  direct();
+  const dx=g.x-from.x,dy=g.y-from.y,dt=Math.max(1,e.timeStamp-speed.t);
+  view.x+=dx;view.y+=dy;speed={x:speed.x*.6+dx/dt*.4,y:speed.y*.6+dy/dt*.4,t:e.timeStamp};
+  if(from.d&&g.d)zoomAt(g.x,g.y,view.k*g.d/from.d);else{moved=true;overview=false;keep();applyView()}
+  from=g;
+});
+function lift(e){
+  if(!fingers.delete(e.pointerId))return;
+  if(fingers.size){from=grip();speed={x:0,y:0,t:e.timeStamp};return}
+  if(!dragged){
+    const quick=e.timeStamp-tap.t<320&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<30;tap={t:quick?0:e.timeStamp,x:e.clientX,y:e.clientY};
+    if(quick&&e.type==='pointerup'&&!e.target.closest?.('.node')){const r=svg.getBoundingClientRect();svg.classList.remove('direct');zoomAt(e.clientX-r.left,e.clientY-r.top,view.k<1.4?view.k*2:view.k/2.5)}
+    return;
+  }
+  let {x,y}=speed,last=performance.now();
+  if(e.type!=='pointerup'||e.timeStamp-speed.t>60||Math.hypot(x,y)<.15||matchMedia('(prefers-reduced-motion:reduce)').matches){direct(80);return}
+  const roll=now=>{const dt=Math.min(40,now-last);last=now;view.x+=x*dt;view.y+=y*dt;const f=Math.pow(.995,dt);x*=f;y*=f;keep();applyView();if(Math.hypot(x,y)>.02)glide=requestAnimationFrame(roll);else{glide=0;direct(80)}};
+  glide=requestAnimationFrame(roll);
+}
+addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+// After a drag, the finger lifting off is not a tap on a topic.
+svg.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
+svg.addEventListener('wheel',e=>{
+  e.preventDefault();stopGlide();direct(120);const r=svg.getBoundingClientRect(),d=e.deltaY*(e.deltaMode?30:1);
+  zoomAt(e.clientX-r.left,e.clientY-r.top,view.k*Math.exp(-Math.max(-120,Math.min(120,d))*(e.ctrlKey?.01:.0016)));
 },{passive:false});
-new ResizeObserver(()=>{if(!moved)fit()}).observe($('svg'));
+new ResizeObserver(()=>{if(!moved)fit()}).observe(svg);
+$('zin').onclick=()=>zoomStep(1.4);$('zout').onclick=()=>zoomStep(1/1.4);$('zall').onclick=()=>$('fit').onclick();
 
 /* ---------- editing ---------- */
 function select(id){selected=id;$('editor').hidden=false;$('label').value=byId(id).t;$('del').disabled=id==='root';draw()}
@@ -403,7 +459,7 @@ async function openMap(i){
   if(!empty()||S.pending)recents.unshift(S);
   recents=recents.slice(0,30);S=next;
   try{localStorage.setItem(RECENT,JSON.stringify(recents))}catch(e){}
-  history=[];$('undo').disabled=true;moved=false;partial='';els.clear();$('nodes').textContent='';
+  history=[];$('undo').disabled=true;moved=overview=false;stopGlide();partial='';els.clear();$('nodes').textContent='';
   if(innerWidth<=760)document.body.classList.add('shut');
   closeMenus();showShape();save();deselect();showHeard();status(i===undefined?'New map. Earlier maps are under Recents.':'Map opened.');schedule();
 }
@@ -413,7 +469,7 @@ $('sideclose').onclick=()=>document.body.classList.add('shut');
 for(const c of $('chips').children)c.onclick=()=>{$('typed').value=c.textContent+': ';$('typed').focus()};
 $('ideas').onclick=()=>{S.ideasOff=ideasOn();save();showIdeas();draw()};
 function showIdeas(){$('ideas').textContent=ideasOn()?'Ideas: on':'Ideas: off';$('ideas').setAttribute('aria-pressed',ideasOn())}
-$('fit').onclick=()=>{moved=false;fit()};
+$('fit').onclick=()=>{stopGlide();svg.classList.remove('direct');moved=false;overview=true;fit()};
 function outline(){
   const walk=(id,d)=>kids(id).map(n=>'  '.repeat(d)+'- '+n.t+'\n'+walk(n.id,d+1)).join('');
   return '# '+byId('root').t+'\n'+walk('root',0);
@@ -426,7 +482,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
 const chip=(box,label,go)=>{const b=document.createElement('button');b.type='button';b.className='outlined';b.textContent=label;b.onclick=go;$(box).append(b);return b};
 const shapes={};
 for(const id in LAYOUTS)shapes[id]=chip('layouts',LAYOUTS[id],()=>{setShape(id);save();draw();status('Shown as '+LAYOUTS[id].toLowerCase()+'.')});
-function setShape(id){S.layout=id;moved=false;showShape()}
+function setShape(id){S.layout=id;moved=overview=false;showShape()}
 function showShape(){for(const id in shapes)shapes[id].setAttribute('aria-pressed',id===(Object.hasOwn(LAYOUTS,S.layout||'')?S.layout:'mind'))}
 const FRAMES={
   themes:{label:'Tidy up',layout:'mind',how:'3 to 7 clear themes that fit these topics better than the current branches'},

@@ -18,6 +18,6 @@ The first line runs the same checks as GitHub (it needs Python and Node). The se
 - Add no trackers and no new outside addresses. The checks fail if you do.
 - Never commit passwords, keys or private maps.
 - `store/talking-mind-map` is the edition for Claude's plugin directory. It may hold only Markdown, `plugin.json`, a license and images. Keep it in step with the main skill.
-- For a new version, change `version` in both `plugin.json` files and add it to `CHANGELOG.md`.
+- For a new version, change `version` in `.claude-plugin/plugin.json`, and in the store edition's `plugin.json` when that folder changed, and add it to `CHANGELOG.md`.
 
 By contributing, you agree that your work is shared under the [Apache License 2.0](LICENSE).

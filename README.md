@@ -42,6 +42,7 @@ It comes packed as a **plugin**, so you can add it in one go. Inside are two thi
 - 📦 **Plans where to save it.** Before writing the prompt, it asks where the result should go: GitHub, Dropbox, Google Drive, Jira, Notion or a folder on your computer. Pick several, or none.
 - 🔁 **Starts the next round.** Done with a map? Press **New iteration** and Claude builds a fresh one with everything to consider next: gaps, risks, decisions and open questions.
 - 🔀 **Changes shape.** Turn your map into a fishbone, timeline, board and more with one click, or let Claude regroup it.
+- 🤏 **Easy to explore.** Pinch, drag, double-tap or use the zoom buttons. Big maps stay readable on a phone.
 - 📤 **Exports to your tools.** Jira, draw.io, Markdown editors, Obsidian and more. One map or all of them.
 - 🌍 **Speaks your language.** Topics and the prompt follow the language you use. Buttons are in English.
 - ↩️ **Forgives mistakes.** Undo, rename, delete a branch, or reopen one of your last 30 maps.
