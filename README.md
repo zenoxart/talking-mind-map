@@ -122,12 +122,15 @@ Rather stay in the chat? Say *"Let's brainstorm here"* and Claude keeps a text o
 |---|:---:|:---:|
 | Claude desktop app, main window | ✅ | ✅ |
 | Chrome-type browsers | ✅ | ✅ |
-| Firefox | ❌ | ✅ |
-| Claude mobile apps | ❌ | ✅ |
+| Claude phone apps | ✅ with your keyboard's microphone | ✅ |
+| Safari and Firefox | ✅ with your device's own dictation | ✅ |
+
+**📱 On your phone:** press the microphone on the map, then the microphone on your keyboard, and talk. The map grows each time you pause. Claude's phone apps don't give pages the microphone directly, so your keyboard turns your voice into text.
 
 ## 🔒 Privacy
 
 - 💾 Your maps are saved **in your own browser**. Clearing its site data deletes them.
+- 📱 If you talk through your keyboard's microphone, your phone or keyboard app turns your voice into text under its own privacy rules.
 - 🤖 What you say or type is sent **to Claude** to build the map, and counts towards your Claude usage.
 - 🔤 The page loads two fonts from **Google Fonts**.
 - 📤 Exports are made in your browser and saved to your device. The page doesn't send them to Jira or anywhere else.
@@ -139,7 +142,7 @@ Rather stay in the chat? Say *"Let's brainstorm here"* and Claude keeps a text o
 <details>
 <summary><b>The microphone doesn't work</b></summary>
 
-Use the Claude desktop app's main window or a Chrome-type browser, and check that the microphone is allowed. Typing always works.
+On a computer, use the Claude desktop app's main window or a Chrome-type browser, and check that the microphone is allowed. On a phone, press the microphone on the map first, then the one on your keyboard. If your keyboard has no microphone, turn on dictation in your phone's keyboard settings. Typing always works.
 </details>
 
 <details>

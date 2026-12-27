@@ -10,7 +10,7 @@ Each person has their own private copy of the page. If you can list the user's a
 
 If they have none and you have an artifact publishing tool, publish `assets/mindmap.html` from this skill's folder unchanged as their own artifact titled "Talking mind map", declare the capabilities `dictation`, `sample`, `tts` and `downloads`, and give them that link. If you cannot publish, say so and brainstorm in the chat instead.
 
-The page is laid out like Claude Desktop: maps under **Recents** in the sidebar, a composer at the bottom, and the final /goal prompt in a side panel. They press the microphone button in the composer. Speaking works in the Claude desktop app's main window or a Chrome-type browser, not in Firefox or the mobile apps (typing works).
+The page is laid out like Claude Desktop: maps under **Recents** in the sidebar, a composer at the bottom, and the final /goal prompt in a side panel. They press the microphone button in the composer. In the Claude desktop app's main window and in Chrome-type browsers they just speak. In the Claude phone apps, Safari and Firefox the page gets no microphone, so the same button starts talk mode: they press the microphone on their phone keyboard (or start their computer's own dictation) and speak, and the map grows at each pause.
 
 ## Brainstorming in the chat
 If the user would rather collect ideas in the conversation, keep a short indented outline, and update it as they add, move or delete ideas.

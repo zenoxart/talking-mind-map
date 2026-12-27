@@ -1,5 +1,11 @@
 # 📝 Changelog
 
+## 0.8.0 - 2026-12-27
+
+- **Talk on your phone:** the microphone button now works in the Claude phone apps, Safari and Firefox, using your keyboard's or computer's own dictation. The map grows at each pause.
+- The text field grows with longer text.
+- Store edition: more examples, help, and how to talk on a phone.
+
 ## 0.7.1 - 2026-12-27
 
 - New store edition in `store/talking-mind-map` for Claude's plugin directory. It has the same brainstorming skill, without the live map page.

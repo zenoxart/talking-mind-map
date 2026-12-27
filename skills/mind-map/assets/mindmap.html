@@ -92,8 +92,7 @@ footer{width:100%;max-width:752px;margin:0 auto;padding:0 16px 8px}
 #heard{margin:0 4px 6px;max-height:4.5em;overflow:auto;color:var(--muted);font-size:14px}
 #heard:empty{display:none}
 #heard b{color:var(--ink);font-weight:400}
-#typed{width:100%;border:0;background:none;outline:0;padding:4px;font-size:16px}
-#mic.off{opacity:.45}
+#typed{display:block;resize:none;max-height:96px;overflow:auto;width:100%;border:0;background:none;outline:0;padding:4px;font-size:16px}
 .tools{display:flex;align-items:center;gap:6px;margin-top:8px}
 .tools .grow{flex:1}
 .tools button{white-space:nowrap}
@@ -163,7 +162,7 @@ footer{width:100%;max-width:752px;margin:0 auto;padding:0 16px 8px}
     <div class="composer">
       <p id="heard"></p>
       <form id="typeform">
-        <input id="typed" aria-label="Type an idea" placeholder="What’s on your mind?" autocomplete="off">
+        <textarea id="typed" rows="1" aria-label="Type an idea" placeholder="What’s on your mind?" autocomplete="off" enterkeyhint="send"></textarea>
         <div class="tools">
           <button type="button" id="ideas" class="outlined" aria-pressed="true">Ideas: on</button>
           <span class="grow"></span>
@@ -397,6 +396,7 @@ function drawRecents(){
   recents.forEach((m,i)=>item(m.nodes.find(n=>n.id==='root').t,false,()=>openMap(i)));
 }
 async function openMap(i){
+  setTalk(false);
   if(dict?.active())await dict.stop().catch(()=>{});
   cancel();
   const next=i===undefined?{...blank(),ideasOff:S.ideasOff,layout:S.layout}:recents.splice(i,1)[0];
@@ -481,6 +481,7 @@ Use 4 to 7 branches with 2 to 6 points each, and a third level only where it hel
 let iterating=false;
 async function iterate(){
   if(iterating)return;
+  if(talk){taken=wordsIn($('typed').value).length;setTalk(false)}
   if(empty()){status('Add a topic first.');return}
   if(!sample){status('Claude is not available here, so it cannot plan the next iteration.');return}
   if(busy)await running;
@@ -643,7 +644,7 @@ function schedule(delay){
   if(finishing||busy||!sample||!S.pending.trim())return;
   // Wait for a few words, and keep calls a few seconds apart.
   const words=S.pending.trim().split(/\s+/).length;
-  const wait=delay??Math.max(listening&&words<7?2500:700,3500-(Date.now()-last));
+  const wait=delay??Math.max(listening&&!talk&&words<7?2500:700,3500-(Date.now()-last));
   timer=setTimeout(()=>{running=update()},wait);
 }
 const RULES=`You maintain a mind map while a person talks. Reply with only JSON:
@@ -701,7 +702,7 @@ const QUIET=window.QUIET||20000;
 let tts=null, asking=null, quietTimer=0, nudged=false;
 // Speaks in Claude's voice. The voice cannot play while the mic is on, so pause it and try to resume.
 async function speakAloud(text){
-  if(!tts)return;
+  if(!tts||talk)return; // In talk mode the keyboard would write down Claude's own voice.
   const resume=dict?.active();
   if(resume)await dict.stop().catch(()=>{});
   try{await tts.speak(text)}catch(e){return}
@@ -857,6 +858,7 @@ async function finish(){
   const mine=epoch;
   try{
     if(dict?.active())await dict.stop().catch(()=>{});
+    if(talk){taken=wordsIn($('typed').value).length;setTalk(false)}
     if(busy)await running;
     if(sample&&S.pending.trim()&&mine===epoch){running=update();await running}
     if(mine!==epoch)return;
@@ -888,21 +890,60 @@ $('pcopy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('prompt').value);status('Prompt copied.')}
   catch(e){$('prompt').select();status('Copying was blocked. The text is selected, so copy it yourself.')}
 };
+const fitField=()=>{const f=$('typed');f.style.height='auto';f.style.height=f.scrollHeight+'px'};
 $('typeform').onsubmit=e=>{
-  e.preventDefault();const v=$('typed').value.trim();$('typed').value='';
-  if(v)hear(FINAL.test(v)?v:v+'. ');
+  e.preventDefault();
+  if(talk)takeSpoken(true);
+  else{const v=$('typed').value.trim();$('typed').value='';if(v)hear(FINAL.test(v)?v:v+'. ')}
+  fitField();
   if(!sample)status('Claude is not available here, so the map cannot update itself. Open this page on claude.ai.');
   else schedule(0);
 };
-// The button always shows. Where speech cannot work, pressing it says why.
-let noMic='Still connecting. Try the microphone again in a moment.';
-function micOff(why){noMic=why;dict=null;$('mic').classList.add('off');$('mic').title=why}
+$('typed').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('typeform').requestSubmit()}});
+
+/* ---------- talking without page dictation ---------- */
+// The Claude phone apps, Safari and Firefox give a page no microphone. The keyboard has its own, so talk mode
+// takes the words it writes into the field and sends them on at each pause, with no button press.
+const PAUSE=window.PAUSE||1600, phone=matchMedia('(pointer:coarse)').matches;
+const HOW=phone?'Press the microphone on your keyboard and speak. The map grows when you pause.':'Start your computer’s own dictation and speak (Windows: Windows key + H). The map grows when you pause.';
+let talk=false, taken=0, pauseTimer=0, noDict=false;
+const wordsIn=t=>t.trim().split(/\s+/).filter(Boolean);
+// The keyboard may still be correcting its text, so the field is left alone and only new words are taken.
+function takeSpoken(clear){
+  clearTimeout(pauseTimer);
+  const all=$('typed').value, w=wordsIn(all);let fresh=w.slice(Math.min(taken,w.length)).join(' ');
+  if(fresh&&FINAL.test(all)&&!FINAL.test(fresh))fresh='I am final';
+  taken=clear?0:w.length;if(clear)$('typed').value='';
+  if(fresh)hear(fresh);
+}
+$('typed').addEventListener('input',()=>{
+  fitField();if(!talk)return;
+  nudged=false;quiet();clearTimeout(pauseTimer);pauseTimer=setTimeout(()=>{takeSpoken(false);if(talk&&!busy&&!finishing&&!asking&&$('result').hidden)status('Got it. Keep talking.')},PAUSE);
+});
+function setTalk(on){
+  if(on===talk)return;
+  if(!on)takeSpoken(true);
+  talk=listening=on;taken=0;fitField();
+  $('mic').title=on?'Stop talking':'Start talking';$('mic').setAttribute('aria-label',$('mic').title);$('mic').setAttribute('aria-pressed',on);
+  $('typed').placeholder=on?'Speak now…':'What’s on your mind?';
+  if(on){
+    if($('typed').value.trim())$('typeform').requestSubmit();
+    tts?.stop().catch(()=>{});$('typed').focus();status(HOW);
+  }else{$('typed').blur();if($('result').hidden&&!asking)status('Stopped listening.')}
+  quiet();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setTalk(false)});
+
+function micOff(){noDict=true;dict=null;$('mic').title='Start talking'}
 $('mic').onclick=()=>{
-  if(!dict){status(noMic);return}
+  if(!dict){
+    if(noDict||phone)setTalk(!talk);else status('Still connecting. Try the microphone again in a moment.');
+    return;
+  }
   tts?.stop().catch(()=>{});
   if(dict.active()){dict.stop().catch(()=>{});return}
   dict.start().catch(e=>{
-    if(e.code==='not_granted'||e.code==='unavailable'){micOff('Dictation is not allowed or not available here. You can still type.');status(noMic)}
+    if(e.code==='not_granted'||e.code==='unavailable'){micOff();status('The page may not use the microphone here. Press the button again to talk with '+(phone?'your keyboard’s microphone.':'your computer’s own dictation.'))}
     else if(e.code!=='stopped'&&e.code!=='dismissed')status('The microphone did not start. Try again.');
   });
 };
@@ -923,16 +964,14 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(d=>start(d?.nodes?d:stored)
   const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
   use('sample').then(s=>{
     sample=s;
-    if(!s||dict||!/^(Speaking|Firefox)/.test($('status').textContent))status(s?'Ready. The first update asks you to allow Claude.':'Claude is not available here, so the map cannot update itself. Open this page on claude.ai.');
+    if(!s||dict||(!noDict&&!talk))status(s?'Ready. The first update asks you to allow Claude.':'Claude is not available here, so the map cannot update itself. Open this page on claude.ai.');
     schedule();
   });
   use('tts').then(t=>{tts=t});
   use('downloads').then(d=>{files=d});
   const d=await use('dictation');
-  if(!d){
-    micOff(/Firefox/.test(navigator.userAgent)?'Firefox can’t take dictation on this page. Open it in Chromium or Chrome to speak, or type here.':'Speaking needs the Claude desktop app’s main window or a Chrome-type browser. You can type instead.');
-    status(noMic);return;
-  }
+  if(!d){micOff();if(!talk&&empty())status(phone?'Press the microphone to talk.':'Press the microphone to talk with your computer’s own dictation.');return}
+  if(talk)setTalk(false);
   dict=d;
   d.onPartial(({text})=>{partial=text;if(text){nudged=false;quiet()}showHeard()});
   d.onFinal(({text})=>{partial='';hear(text)});
