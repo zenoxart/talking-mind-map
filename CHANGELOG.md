@@ -1,5 +1,11 @@
 # 📝 Changelog
 
+## 0.8.2 - 2026-12-27
+
+- **Fixed: talking on a phone now works while you speak.** The map used to wait until you stopped talking.
+- New topics appear as soon as Claude has them, before its suggestions are ready.
+- Talk mode also works with keyboards that do not tell the page when the text changes.
+
 ## 0.8.1 - 2026-12-27
 
 - **Smooth on phones:** pinch to zoom, drag from anywhere, flick to glide, and double-tap to zoom.

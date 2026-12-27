@@ -126,7 +126,7 @@ Rather stay in the chat? Say *"Let's brainstorm here"* and Claude keeps a text o
 | Claude phone apps | ✅ with your keyboard's microphone | ✅ |
 | Safari and Firefox | ✅ with your device's own dictation | ✅ |
 
-**📱 On your phone:** press the microphone on the map, then the microphone on your keyboard, and talk. The map grows each time you pause. Claude's phone apps don't give pages the microphone directly, so your keyboard turns your voice into text.
+**📱 On your phone:** press the microphone on the map, then the microphone on your keyboard, and talk. The map grows while you talk. Claude's phone apps don't give pages the microphone directly, so your keyboard turns your voice into text.
 
 ## 🔒 Privacy
 
