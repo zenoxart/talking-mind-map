@@ -1,5 +1,9 @@
 # 📝 Changelog
 
+## 0.7.1 - 2026-12-27
+
+- New store edition in `store/talking-mind-map` for Claude's plugin directory. It has the same brainstorming skill, without the live map page.
+
 ## 0.7.0 - 2026-12-27
 
 - **New iteration:** a finished map leads to a new one with everything to consider next.

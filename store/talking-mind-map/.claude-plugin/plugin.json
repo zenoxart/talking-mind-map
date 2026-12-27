@@ -1,0 +1,11 @@
+{
+  "name": "talking-mind-map",
+  "displayName": "Talking Mind Map",
+  "version": "0.7.1",
+  "description": "Brainstorm out loud with Claude. Your ideas become an organized mind map, then a ready-to-use prompt with a team of agents.",
+  "author": { "name": "zenoxart", "url": "https://github.com/zenoxart" },
+  "homepage": "https://github.com/zenoxart/talking-mind-map",
+  "repository": "https://github.com/zenoxart/talking-mind-map",
+  "license": "Apache-2.0",
+  "keywords": ["mind-map", "brainstorming", "ideas", "planning", "jira", "markdown", "mermaid"]
+}

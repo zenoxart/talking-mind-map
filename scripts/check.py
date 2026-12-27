@@ -33,6 +33,16 @@ for script in re.findall(r"<script>(.*?)</script>", page, re.S):
     run = subprocess.run(["node", "--check", "-"], input=script, text=True, capture_output=True, encoding="utf-8")
     need(run.returncode == 0, "mindmap.html: script error\n" + run.stderr)
 
+# The store takes only text and images from community publishers.
+store = ROOT / "store/talking-mind-map"
+listing = json.loads((store / ".claude-plugin/plugin.json").read_text("utf-8"))
+need(listing["name"] == plugin["name"] and listing["version"] == plugin["version"], "store: name or version differs from plugin.json")
+need((store / "LICENSE").read_bytes() == (ROOT / "LICENSE").read_bytes(), "store: LICENSE differs")
+for path in filter(Path.is_file, store.rglob("*")):
+    inside = path.relative_to(store).as_posix()
+    need(path.suffix in {".md", ".png", ".webp"} or inside in {"LICENSE", ".claude-plugin/plugin.json"}, f"store: {inside} is not allowed")
+    need(not path.read_bytes().startswith(b"#!"), f"store: {inside} is a script")
+
 SECRET = re.compile(r"sk-ant-[\w-]{20,}|gh[pousr]_\w{30,}|github_pat_\w{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 files = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, text=True, capture_output=True, check=True).stdout.split("\0")
 for name in filter(None, files):
